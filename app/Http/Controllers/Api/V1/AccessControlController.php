@@ -9,9 +9,7 @@ use Illuminate\Http\JsonResponse;
 
 class AccessControlController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
+    /** Handle the incoming request. */
     public function __invoke(): JsonResponse
     {
         $known = array_keys(config('authorization.permissions'));

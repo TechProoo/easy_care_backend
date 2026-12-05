@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class AuthorizationSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    /** Run the database seeds. */
     public function run(): void
     {
         DB::transaction(function (): void {

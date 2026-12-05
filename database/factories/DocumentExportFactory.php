@@ -5,16 +5,11 @@ namespace Database\Factories;
 use App\Models\DocumentExport;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<DocumentExport>
- */
+/** @extends Factory<DocumentExport> */
 class DocumentExportFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /* Define the model's default state. */
+     /** @return array<string, mixed> */
     public function definition(): array
     {
         return [

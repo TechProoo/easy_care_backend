@@ -187,9 +187,7 @@ return new class extends Migration
             WHERE a.id = NEW.allocation_id AND v.decision = 'approved' AND c.kind = 'credit' AND l.invoice_id = i.id AND c.account_id = i.account_id)");
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    /** Reverse the migrations. */
     public function down(): void
     {
         foreach (array_reverse(self::TABLES) as $table) {

@@ -5,16 +5,11 @@ namespace Database\Factories;
 use App\Models\AllocationRate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<AllocationRate>
- */
+/** @extends Factory<AllocationRate> */
 class AllocationRateFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /* Define the model's default state. */
+     /** @return array<string, mixed> */
     public function definition(): array
     {
         return [

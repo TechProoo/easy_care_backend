@@ -7,57 +7,43 @@ use App\Models\User;
 
 class DepartmentPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
+    /** Require reference-data access to list departments. */
     public function viewAny(User $user): bool
     {
         return $user->hasPermission('reference-data.view');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
+    /** Require the same reference-data permission when opening an individual department. */
     public function view(User $user, Department $department): bool
     {
         return $user->hasPermission('reference-data.view');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
+    /** Deny department creation through this read-only reference data policy. */
     public function create(User $user): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
+    /** Deny department changes through this read-only reference data policy. */
     public function update(User $user, Department $department): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
+    /** Deny department deletion through staff-facing reference data routes. */
     public function delete(User $user, Department $department): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
+    /** Deny restoring a department through this policy. */
     public function restore(User $user, Department $department): bool
     {
         return false;
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
+    /** Deny permanently deleting a department through this policy. */
     public function forceDelete(User $user, Department $department): bool
     {
         return false;

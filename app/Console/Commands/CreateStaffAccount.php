@@ -18,9 +18,7 @@ use Illuminate\Validation\Rule;
 #[Description('Create a staff account using private interactive password prompts')]
 class CreateStaffAccount extends Command
 {
-    /**
-     * Execute the console command.
-     */
+    /** Collect the staff profile and password through private prompts, validate the optional role, and record the outcome in the audit trail. */
     public function handle(AuditTrail $audit): int
     {
         if (! $this->input->isInteractive()) {

@@ -10,9 +10,7 @@ use Throwable;
 
 class HealthController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
+    /** Handle the incoming request. */
     public function __invoke(): JsonResponse
     {
         try {

@@ -7,16 +7,11 @@ use App\Models\Bed;
 use App\Models\BedAllocation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<BedAllocation>
- */
+/** @extends Factory<BedAllocation> */
 class BedAllocationFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /* Define the model's default state. */
+     /** @return array<string, mixed> */
     public function definition(): array
     {
         return [

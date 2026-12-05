@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    /** Run the migrations. */
     public function up(): void
     {
         Schema::table('billing_change_reviews', function (Blueprint $table): void {
@@ -44,9 +42,7 @@ return new class extends Migration
         $this->guard('billing_events', 'billing_event_binding', 'NOT ('.implode(' OR ', $valid).')');
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    /** Reverse the migrations. */
     public function down(): void
     {
         if (Schema::hasColumn('billing_change_reviews', 'payout_method')

@@ -16,9 +16,7 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+    /** Register the private PostgreSQL connection resolver and the migrator that selects the correct migration set for each engine. */
     public function register(): void
     {
         \Illuminate\Database\Connection::resolverFor('pgsql', fn ($connection, $database, $prefix, $config) =>
@@ -28,9 +26,7 @@ class AppServiceProvider extends ServiceProvider
         ));
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+    /** Register permission gates, model policies, and named request limits for the API. */
     public function boot(): void
     {
         foreach (array_keys(config('authorization.permissions')) as $permission) {

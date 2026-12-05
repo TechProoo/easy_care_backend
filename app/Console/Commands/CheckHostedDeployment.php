@@ -16,9 +16,7 @@ class CheckHostedDeployment extends Command
         return app(HostedDeploymentChecks::class);
     }
 
-    /**
-     * Execute the console command.
-     */
+    /** Validate the wait option, report each hosted runtime check, and probe database readiness within the requested wait period. */
     public function handle(): int
     {
         $checks = $this->checks();

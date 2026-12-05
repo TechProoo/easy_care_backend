@@ -10,9 +10,7 @@ use App\Services\PrescriptionPayloads;
 use App\Services\StockCatalog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<MedicationAuthorization>
- */
+/** @extends Factory<MedicationAuthorization> */
 class MedicationAuthorizationFactory extends Factory
 {
     public function configure(): static
@@ -22,11 +20,8 @@ class MedicationAuthorizationFactory extends Factory
                 'actor_id' => $authorization->actor_id, 'recorded_at' => $authorization->recorded_at, 'reason' => $authorization->reason]);
         });
     }
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /* Define the model's default state. */
+     /** @return array<string, mixed> */
     public function definition(): array
     {
         return ['maximum_quantity_micros' => 1000000, 'recorded_at' => fn (): string => now('UTC')->format('Y-m-d H:i:s.u'),

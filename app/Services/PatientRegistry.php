@@ -93,8 +93,7 @@ class PatientRegistry
     }
 
     /**
-     * Candidate matching is advisory: exact normalized name/date or an exact phone match.
-     * Scope is applied before matching; no hidden record identifiers reach a response.
+     * Candidate matching is advisory: exact normalized name/date or an exact phone match. Scope is applied before matching; no hidden record identifiers reach a response.
      *
      * @param array<string, mixed> $data
      * @return Collection<int, Patient>

@@ -115,8 +115,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Compare contents, not just counts, without printing private rows on failure.
-     * Rejected-attempt audit rows must be asserted separately from domain state.
+     * Compare contents, not just counts, without printing private rows on failure. Rejected-attempt audit rows must be asserted separately from domain state.
      *
      * @template T
      * @param list<string> $tables

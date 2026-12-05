@@ -14,9 +14,7 @@ use Illuminate\Console\Command;
 #[Description('Inspect, grant or revoke a known permission for an existing staff role')]
 class RolePermissions extends Command
 {
-    /**
-     * Execute the console command.
-     */
+    /** List permissions for an existing role or apply an audited grant or revocation for a recognized permission. */
     public function handle(AuditTrail $audit): int
     {
         $role = Role::query()->where('code', $this->argument('role'))->first();
