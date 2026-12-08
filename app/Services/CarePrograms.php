@@ -158,6 +158,9 @@ class CarePrograms
 
     public static function validateForm(Request $request, array $payload, bool $sign, ?ClinicalRecord $original): void
     {
+        if (($payload['section'] ?? null) === 'nursing_report') {
+            throw ValidationException::withMessages(['payload.section' => ['Save nursing reports in the visit clinical record.']]);
+        }
         $program = $request->attributes->get('care_program');
         $birthId = $original?->careLink?->birth_id ?? $request->input('birth_id');
         if ($birthId !== null) {

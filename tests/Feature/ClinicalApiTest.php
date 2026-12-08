@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\ClinicalEntry;
+use App\Models\Admission;
+use App\Models\Bed;
+use App\Models\BedAllocation;
 use App\Models\ClinicalRecord;
 use App\Models\ClinicalTemplateVersion;
 use App\Models\DoctorAssignment;
@@ -72,6 +75,39 @@ class ClinicalApiTest extends TestCase
     public static function kinds(): array
     {
         return [['vitals'], ['entry'], ['diagnosis'], ['procedure']];
+    }
+
+    public function test_nursing_report_uses_saved_visit_location_and_the_existing_signing_history(): void
+    {
+        $admission = Admission::factory()->forEncounter($this->visit)->create();
+        $bed = Bed::factory()->create();
+        BedAllocation::factory()->create(['admission_id' => $admission->id, 'bed_id' => $bed->id]);
+        $payload = ['section' => 'nursing_report', 'content' => 'Synthetic shift report',
+            'fields' => ['shift' => 'Night', 'treatment_category' => 'Surgical']];
+        $this->getJson('/api/v1/clinical/options')->assertOk()->assertJsonPath('data.nursing_report_fields.shift.options.3', 'Night');
+        $this->create('entry', ['payload' => array_replace($payload, ['fields' => $payload['fields'] + ['ward' => 'Client ward']])])
+            ->assertUnprocessable()->assertJsonValidationErrors('payload.fields.ward');
+        $ward = $bed->ward->name.' · '.$bed->label;
+        $draft = $this->create('entry', ['payload' => $payload])->assertCreated()->assertJsonPath('data.payload.fields.ward', $ward)
+            ->assertJsonPath('data.payload.fields.patient_status', 'In-Patient');
+        $id = $draft->json('data.id');
+        $this->create('entry')->assertCreated();
+        $this->getJson($this->path().'?section=nursing_report')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
+        $this->sign($id)->assertOk()->assertJsonPath('data.status', 'signed')->assertJsonPath('data.payload.fields.ward', $ward);
+        $this->postCommand($this->path($id).'/amend', $this->finalization(2) + ['reason' => 'Clarify the shift report',
+            'payload' => ['content' => 'Corrected synthetic report', 'fields' => ['shift' => 'Morning', 'treatment_category' => 'Surgical']]])
+            ->assertCreated()->assertJsonPath('data.payload.fields.ward', $ward)->assertJsonPath('data.payload.fields.shift', 'Morning');
+        $this->getJson($this->path($id))->assertOk()->assertJsonPath('data.payload.content', 'Synthetic shift report');
+    }
+
+    public function test_nursing_report_requires_narrative_and_shift_fields_to_sign(): void
+    {
+        $draft = $this->create('entry', ['payload' => ['section' => 'nursing_report']])->assertCreated();
+        $id = $draft->json('data.id');
+        $draft->assertJsonPath('data.payload.fields.patient_status', 'Out-Patient');
+        $this->sign($id)->assertUnprocessable()->assertJsonValidationErrors('payload.content');
+        $this->patchCommand($this->path($id), ['encounter_version' => 1, 'version' => 1, 'payload' => ['content' => 'Synthetic report']])->assertOk();
+        $this->sign($id, 2)->assertUnprocessable()->assertJsonValidationErrors('payload.fields.shift');
     }
 
     public function test_amendments_are_signed_atomically_under_the_new_author_and_preserve_the_old_record(): void

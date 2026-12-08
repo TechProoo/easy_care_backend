@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ClinicalRecord;
+use App\Models\Admission;
 use App\Models\ClinicalTemplateVersion;
 use App\Models\Encounter;
 use App\Models\User;
@@ -22,7 +23,12 @@ class ClinicalPayloads
         'procedure' => ['name', 'code', 'remarks', 'findings', 'performed_at', 'quoted_amount', 'currency'],
     ];
 
-    public const SECTIONS = ['presenting_complaints', 'physical_examination', 'assessment', 'plan', 'note', 'procedure_findings'];
+    public const SECTIONS = ['presenting_complaints', 'physical_examination', 'assessment', 'plan', 'note', 'procedure_findings', 'nursing_report'];
+
+    public const NURSING_REPORT_FIELDS = [
+        'shift' => ['type' => 'select', 'required' => true, 'options' => ['Emergency', 'Morning', 'Afternoon', 'Night']],
+        'treatment_category' => ['type' => 'select', 'required' => true, 'options' => ['Gen Consult', 'Ante Natal Care', 'Child Birth', 'Surgical']],
+    ];
 
     public const EXAM_FIELDS = ['general', 'cns', 'chest', 'cvs', 'abdomen', 'dre', 've', 'mss', 'ent', 'comment'];
 
@@ -165,6 +171,22 @@ class ClinicalPayloads
             }
         }
         $data['fields'] = (array) ($data['fields'] ?? []);
+        $nursingReport = $data['section'] === 'nursing_report';
+        if ($nursingReport) {
+            if ($data['clinical_template_version_id'] !== null || $data['related_record_id'] !== null) {
+                $this->invalid('section', 'Nursing reports use the standard shift form.');
+            }
+            $savedFields = (array) ($previous['fields'] ?? []);
+            foreach (['ward', 'patient_status'] as $field) {
+                if (array_key_exists($field, $data['fields']) && ($original === null || $data['fields'][$field] !== ($savedFields[$field] ?? null))) {
+                    $this->invalid('fields.'.$field, 'The hospital server records this value.');
+                }
+                unset($data['fields'][$field]);
+            }
+            if ($sign && $data['content'] === null) {
+                $this->invalid('content', 'Enter a report before signing.');
+            }
+        }
         if ($data['clinical_template_version_id'] !== null) {
             $version = ClinicalTemplateVersion::query()->with('template')->find($data['clinical_template_version_id']);
             if ($version === null || ($original === null && ! $version->template->is_active)) {
@@ -172,8 +194,11 @@ class ClinicalPayloads
             }
             $definition = $this->definition($version);
         } else {
-            $definition = $data['section'] === 'physical_examination'
-                ? array_fill_keys(self::EXAM_FIELDS, ['type' => 'text', 'max_length' => 5000]) : [];
+            $definition = match ($data['section']) {
+                'physical_examination' => array_fill_keys(self::EXAM_FIELDS, ['type' => 'text', 'max_length' => 5000]),
+                'nursing_report' => self::NURSING_REPORT_FIELDS,
+                default => [],
+            };
         }
         foreach (array_diff(array_keys($data['fields']), array_keys($definition)) as $field) {
             $this->invalid('fields.'.(string) $field, 'This field is not defined by the saved clinical template.');
@@ -220,9 +245,23 @@ class ClinicalPayloads
         }
         $data['clinical_template_version_id'] = $data['clinical_template_version_id'] === null ? null : (int) $data['clinical_template_version_id'];
         $data['related_record_id'] = $data['related_record_id'] === null ? null : (int) $data['related_record_id'];
+        if ($nursingReport) {
+            $data['fields'] += $original === null ? $this->nursingLocation($visit) : array_intersect_key($savedFields, ['ward' => true, 'patient_status' => true]);
+        }
         $data['fields'] = (object) $data['fields'];
 
         return $data;
+    }
+
+    /** @return array{ward: ?string, patient_status: string} */
+    private function nursingLocation(Encounter $visit): array
+    {
+        $admission = Admission::query()->where('encounter_id', $visit->id)->active()->lockForUpdate()->first();
+        $allocation = $admission?->allocations()->current()->with('bed.ward')->lockForUpdate()->first();
+        $bed = $allocation?->bed;
+
+        return ['ward' => $bed === null ? null : $bed->ward->name.' · '.$bed->label,
+            'patient_status' => $admission === null ? 'Out-Patient' : 'In-Patient'];
     }
 
     /** @return array<string, array<string, mixed>> */

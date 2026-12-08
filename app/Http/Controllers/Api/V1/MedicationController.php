@@ -70,11 +70,16 @@ class MedicationController extends Controller
         }
         $id = match ($kind) { 'returns' => 'r.id', 'administrations' => 'a.id', default => 'id' };
         $page = $query->orderByDesc($id)->paginate($data['per_page'] ?? config('api.pagination.per_page'));
-        $page->through(function (\stdClass $row): array {
+        $page->through(function (\stdClass $row) use ($kind): array {
             $result = (array) $row;
             if (isset($result['quantity_micros'])) {
                 $result['quantity'] = FixedPoint::format((int) $result['quantity_micros']);
                 unset($result['quantity_micros']);
+            }
+            if ($kind === 'administrations') {
+                $result['observed_at'] = \Carbon\CarbonImmutable::parse($row->observed_at, 'UTC')->toISOString();
+                $result['recorded_at'] = \Carbon\CarbonImmutable::parse($row->recorded_at, 'UTC')->toISOString();
+                $result['superseded'] = (bool) $row->superseded;
             }
 
             return $result;

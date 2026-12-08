@@ -101,6 +101,9 @@ class MedicationFulfillmentApiTest extends MedicationFulfillmentTestCase
         $this->assertDatabaseHas('medication_administrations', ['id' => $data['administration_id'], 'quantity_micros' => 3000000]);
         $this->assertDatabaseCount('medication_administrations', 2);
         $this->assertDatabaseCount('stock_movements', 2);
+        $this->actingAs($this->nurse)->getJson('/api/v1/medications/'.$corrected['id'].'/administrations')->assertOk()
+            ->assertJsonPath('data.0.observed_at', $data['observed_at'])->assertJsonPath('data.0.superseded', false)
+            ->assertJsonPath('data.1.superseded', true)->assertJsonPath('data.1.id', $data['administration_id']);
         $this->command($corrected, 'return-request', ['dispense_id' => $dispense, 'quantity' => '4', 'disposition' => 'usable', 'usable_confirmed' => true])->assertConflict();
     }
 

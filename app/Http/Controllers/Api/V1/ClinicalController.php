@@ -27,6 +27,7 @@ class ClinicalController extends Controller
     {
         return response()->json(['data' => ['kinds' => ClinicalRecord::ENTRY_KINDS, 'sections' => ClinicalPayloads::SECTIONS,
             'physical_examination_fields' => ClinicalPayloads::EXAM_FIELDS, 'timezone' => config('appointments.timezone'),
+            'nursing_report_fields' => ClinicalPayloads::NURSING_REPORT_FIELDS,
             'blood_glucose_units' => ['mg/dL', 'mmol/L'], 'own_drafts_only' => true, 'closed_visits_read_only' => true,
             'co_signing' => false, 'signed_vitals_require_measurement' => true]]);
     }
@@ -41,6 +42,9 @@ class ClinicalController extends Controller
             if ($request->filled($field)) {
                 $query->where($field, $request->validated($field));
             }
+        }
+        if ($request->filled('section')) {
+            $query->whereHas('entry', fn (Builder $entry): Builder => $entry->where('section', $request->validated('section')));
         }
         $audit->record('clinical.listed', $request->user('web')->id, 'clinical');
 
